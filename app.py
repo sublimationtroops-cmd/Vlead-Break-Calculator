@@ -9,77 +9,183 @@ st.set_page_config(
     initial_sidebar_state="collapsed",
 )
 
-# Custom CSS matching the attached Excel navy header & clean grid look
+# Modern Dashboard CSS inspired by the attached reference UI
 st.markdown(
     """
     <style>
+        .stApp {
+            background-color: #f0f4f9;
+        }
         .block-container {
-            padding-top: 1.5rem;
-            padding-bottom: 2rem;
-            max-width: 1280px;
+            padding-top: 1.2rem;
+            padding-bottom: 2.5rem;
+            max-width: 1320px;
         }
-        .vlead-header {
-            background-color: #1b365d;
+
+        /* Top Blue Gradient Banner */
+        .hero-banner {
+            background: linear-gradient(120deg, #1b4f8c 0%, #2d7dd2 100%);
+            border-radius: 14px;
+            padding: 1.5rem 2rem;
             color: #ffffff;
-            text-align: center;
-            padding: 1.1rem 1rem;
-            border-radius: 6px;
-            margin-bottom: 1.2rem;
-            font-size: 1.85rem;
-            font-weight: 800;
-            letter-spacing: 1px;
-            box-shadow: 0 3px 8px rgba(27, 54, 93, 0.2);
+            margin-bottom: 1.4rem;
+            box-shadow: 0 8px 20px rgba(27, 79, 140, 0.18);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
         }
+        .hero-title {
+            font-size: 1.75rem;
+            font-weight: 800;
+            letter-spacing: 0.6px;
+            margin: 0;
+        }
+        .hero-sub {
+            font-size: 0.92rem;
+            opacity: 0.88;
+            margin-top: 0.25rem;
+        }
+        .hero-badge {
+            background: rgba(255, 255, 255, 0.18);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 0.45rem 1rem;
+            border-radius: 999px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        /* White Card Containers */
+        .ui-card {
+            background: #ffffff;
+            border-radius: 14px;
+            padding: 1.2rem 1.4rem;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+            margin-bottom: 1.2rem;
+        }
+
+        /* KPI Metric Cards with Colored Footer Bars */
+        .kpi-box {
+            background: #ffffff;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+            margin-bottom: 1rem;
+        }
+        .kpi-body {
+            padding: 1.1rem 1.2rem 0.9rem 1.2rem;
+        }
+        .kpi-val {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #1e293b;
+            line-height: 1.15;
+        }
+        .kpi-lbl {
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: #64748b;
+            margin-top: 0.25rem;
+        }
+        .kpi-footer {
+            padding: 0.45rem 1.2rem;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: #ffffff;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .bg-blue { background: linear-gradient(90deg, #2563eb, #3b82f6); }
+        .bg-green { background: linear-gradient(90deg, #10b981, #34d399); }
+        .bg-amber { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
+        .bg-coral { background: linear-gradient(90deg, #ef4444, #f87171); }
+
+        /* Action Buttons */
         .stButton > button {
-            background-color: #1b365d !important;
+            background: linear-gradient(90deg, #1b365d, #2b5494) !important;
             color: #ffffff !important;
             font-weight: 700 !important;
-            font-size: 1.05rem !important;
-            padding: 0.6rem 1.8rem !important;
-            border-radius: 6px !important;
+            font-size: 0.98rem !important;
+            border-radius: 10px !important;
+            padding: 0.58rem 1.2rem !important;
             border: none !important;
             width: 100%;
+            box-shadow: 0 4px 10px rgba(27, 54, 93, 0.2);
+            transition: transform 0.1s ease;
         }
         .stButton > button:hover {
-            background-color: #274c82 !important;
-            color: #ffffff !important;
+            opacity: 0.94;
+            transform: translateY(-1px);
         }
-        .break-result-box {
-            background-color: #f0f4fa;
-            border: 2px solid #1b365d;
-            border-radius: 8px;
-            padding: 1.2rem;
-            text-align: center;
-            margin: 1.2rem 0;
+
+        /* Exact Dark Navy Output Table matching screenshot */
+        .output-table-wrap {
+            background: #ffffff;
+            border-radius: 12px;
+            overflow-x: auto;
+            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+            margin-top: 0.6rem;
         }
-        .break-result-label {
-            font-size: 0.95rem;
+        table.vlead-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-family: 'Segoe UI', Calibri, sans-serif;
+            font-size: 0.9rem;
+        }
+        table.vlead-table thead th {
+            background-color: #1e3a5f;
+            color: #ffffff;
             font-weight: 700;
-            color: #1b365d;
-            letter-spacing: 0.8px;
-            text-transform: uppercase;
-            margin-bottom: 0.2rem;
+            text-align: center;
+            padding: 0.65rem 0.7rem;
+            border: 1px solid #162c47;
+            white-space: nowrap;
         }
-        .break-result-value {
-            font-size: 2.6rem;
-            font-weight: 900;
-            color: #0d1f3a;
-            line-height: 1.1;
+        table.vlead-table tbody td {
+            padding: 0.42rem 0.65rem;
+            border: 1px solid #cbd5e1;
+            color: #1e293b;
+            white-space: nowrap;
         }
-        /* Style table headers to match the dark navy Excel header */
-        thead tr th {
-            background-color: #1b365d !important;
-            color: #ffffff !important;
-            font-weight: 700 !important;
-            text-align: center !important;
+        table.vlead-table tbody tr:nth-child(even) {
+            background-color: #f8fafc;
+        }
+        table.vlead-table tbody tr:hover {
+            background-color: #eef4ff;
+        }
+        td.center { text-align: center; }
+        td.left { text-align: left; }
+        td.break-bold {
+            text-align: center;
+            font-weight: 800;
+            color: #0f172a;
+        }
+        tr.total-row td {
+            background-color: #e2efda !important;
+            font-weight: 800;
+            color: #1e3a5f;
+            border-top: 2px solid #1e3a5f;
+            padding: 0.6rem 0.7rem;
         }
     </style>
     """,
     unsafe_allow_html=True,
 )
 
-# Headline
-st.markdown('<div class="vlead-header">VLEAD BREAK CALCULATOR</div>', unsafe_allow_html=True)
+# Header Banner
+st.markdown(
+    """
+    <div class="hero-banner">
+        <div>
+            <div class="hero-title">VLEAD BREAK CALCULATOR</div>
+            <div class="hero-sub">Paste your raw swipe rows below and click <b>Break Calculate</b> to generate the exact report.</div>
+        </div>
+        <div class="hero-badge">Work Area: 1ST / 2ND FLOOR MAIN IN</div>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
 
 COLUMNS = [
     "S.No.",
@@ -109,14 +215,15 @@ def format_seconds(total_seconds: float) -> str:
 
 
 def calculate_breaks(df: pd.DataFrame):
-    # Keep only rows that have data
     work = df.copy()
     for col in COLUMNS:
         work[col] = work[col].fillna("").astype(str).str.strip()
-    work = work[(work["Staff ID"] != "") | (work["Reader Name"] != "") | (work["Swipe Time"] != "")].reset_index(drop=True)
+    work = work[
+        (work["Staff ID"] != "") | (work["Reader Name"] != "") | (work["Swipe Time"] != "")
+    ].reset_index(drop=True)
 
     if work.empty:
-        return pd.DataFrame(), 0.0
+        return pd.DataFrame(), 0.0, 0
 
     work["_dt"] = pd.to_datetime(work["Swipe Date"] + " " + work["Swipe Time"], errors="coerce")
 
@@ -166,7 +273,40 @@ def calculate_breaks(df: pd.DataFrame):
 
     work["Break Calculation"] = break_display
     total_secs = sum(s for s in break_secs if s is not None)
-    return work.drop(columns=["_dt"]), total_secs
+    break_count = sum(1 for s in break_secs if s is not None)
+    return work.drop(columns=["_dt"]), total_secs, break_count
+
+
+def render_html_table(df: pd.DataFrame, total_str: str) -> str:
+    headers = COLUMNS + ["Break Calculation"]
+    thead = "".join(f"<th>{h}</th>" for h in headers)
+    rows_html = []
+    for _, r in df.iterrows():
+        brk = r["Break Calculation"]
+        rows_html.append(
+            f"<tr>"
+            f"<td class='center'>{r['S.No.']}</td>"
+            f"<td class='center'>{r['Staff ID']}</td>"
+            f"<td class='left'>{r['Name']}</td>"
+            f"<td class='center'>{r['Swipe Date']}</td>"
+            f"<td class='center'>{r['Swipe Time']}</td>"
+            f"<td class='left'>{r['Reader Name']}</td>"
+            f"<td class='center'>{r['Punch Type']}</td>"
+            f"<td class='center'>{r['Swipe Location']}</td>"
+            f"<td class='break-bold'>{brk}</td>"
+            f"</tr>"
+        )
+    rows_html.append(
+        f"<tr class='total-row'>"
+        f"<td colspan='8' style='text-align:right;'>OVER ALL BREAK</td>"
+        f"<td class='center'>{total_str}</td>"
+        f"</tr>"
+    )
+    return (
+        f"<div class='output-table-wrap'>"
+        f"<table class='vlead-table'><thead><tr>{thead}</tr></thead>"
+        f"<tbody>{''.join(rows_html)}</tbody></table></div>"
+    )
 
 
 def to_excel_bytes(detail_df: pd.DataFrame) -> bytes:
@@ -178,74 +318,113 @@ def to_excel_bytes(detail_df: pd.DataFrame) -> bytes:
 
 if "grid_data" not in st.session_state:
     st.session_state["grid_data"] = make_empty_df(INITIAL_ROWS)
-
 if "editor_key" not in st.session_state:
     st.session_state["editor_key"] = 0
 
-st.caption("Click the first cell below and paste your raw Excel rows (`Ctrl + V`), then click **Break Calculate**.")
+# --- INPUT CARD ---
+st.markdown("<div class='ui-card'>", unsafe_allow_html=True)
+st.markdown("**1. Paste Raw Swipe Data** *(Click the first cell below, press `Ctrl + V`, then click **Break Calculate**)*")
 
-# Excel-like editable grid with exact headers from screenshot
 edited_df = st.data_editor(
     st.session_state["grid_data"],
     num_rows="dynamic",
     use_container_width=True,
-    height=520,
+    height=380,
     hide_index=False,
     key=f"data_editor_{st.session_state['editor_key']}",
 )
 
-col1, col2, col3 = st.columns([3, 1, 1])
-with col1:
+btn1, btn2, btn3 = st.columns([3, 1, 1])
+with btn1:
     calc_clicked = st.button("Break Calculate")
-with col2:
+with btn2:
+    if st.button("+ Add 20 Rows"):
+        extra = make_empty_df(20)
+        st.session_state["grid_data"] = pd.concat([edited_df, extra], ignore_index=True)
+        st.session_state["editor_key"] += 1
+        st.rerun()
+with btn3:
     if st.button("Clear Sheet"):
         st.session_state["grid_data"] = make_empty_df(INITIAL_ROWS)
         st.session_state["editor_key"] += 1
         st.session_state.pop("calc_output", None)
         st.rerun()
-with col3:
-    add_rows = st.button("+ Add 20 Rows")
-    if add_rows:
-        extra = make_empty_df(20)
-        st.session_state["grid_data"] = pd.concat([edited_df, extra], ignore_index=True)
-        st.session_state["editor_key"] += 1
-        st.rerun()
+st.markdown("</div>", unsafe_allow_html=True)
 
 if calc_clicked:
-    result_df, total_secs = calculate_breaks(edited_df)
+    result_df, total_secs, break_count = calculate_breaks(edited_df)
     if result_df.empty:
-        st.warning("Please paste raw swipe data into the sheet above first.")
+        st.warning("Please paste raw swipe data into the table above first.")
     else:
-        st.session_state["calc_output"] = (result_df, total_secs)
+        st.session_state["calc_output"] = (result_df, total_secs, break_count)
 
-# Display Break Result in Bold
+# --- OUTPUT DASHBOARD ---
 if "calc_output" in st.session_state:
-    result_df, total_secs = st.session_state["calc_output"]
-    formatted_total = format_seconds(total_secs)
+    result_df, total_secs, break_count = st.session_state["calc_output"]
+    total_str = format_seconds(total_secs)
+    emp_count = result_df["Staff ID"].replace("", pd.NA).dropna().nunique()
 
-    st.markdown(
-        f"""
-        <div class="break-result-box">
-            <div class="break-result-label">Total Break Time</div>
-            <div class="break-result-value">{formatted_total}</div>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
+    # 4 Modern KPI Cards matching the reference dashboard
+    k1, k2, k3, k4 = st.columns(4)
+    with k1:
+        st.markdown(
+            f"""
+            <div class="kpi-box">
+                <div class="kpi-body">
+                    <div class="kpi-val">{total_str}</div>
+                    <div class="kpi-lbl">Overall Total Break</div>
+                </div>
+                <div class="kpi-footer bg-blue"><span>HH:MM:SS</span><span>TOTAL</span></div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+    with k2:
+        st.markdown(
+            f"""
+            <div class="kpi-box">
+                <div class="kpi-body">
+                    <div class="kpi-val">{len(result_df)}</div>
+                    <div class="kpi-lbl">Total Swipe Records</div>
+                </div>
+                <div class="kpi-footer bg-green"><span>Rows Processed</span><span>INPUT</span></div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+    with k3:
+        st.markdown(
+            f"""
+            <div class="kpi-box">
+                <div class="kpi-body">
+                    <div class="kpi-val">{break_count}</div>
+                    <div class="kpi-lbl">Break Intervals</div>
+                </div>
+                <div class="kpi-footer bg-amber"><span>Completed Pairs</span><span>COUNT</span></div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+    with k4:
+        st.markdown(
+            f"""
+            <div class="kpi-box">
+                <div class="kpi-body">
+                    <div class="kpi-val">{emp_count}</div>
+                    <div class="kpi-lbl">Employees</div>
+                </div>
+                <div class="kpi-footer bg-coral"><span>Unique Staff IDs</span><span>STAFF</span></div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
 
-    def style_rows(row):
-        if row["Break Calculation"] != "":
-            return ["background-color: #fff3cd; font-weight: 700;" for _ in row]
-        return ["" for _ in row]
+    # Exact Output Table matching your screenshot
+    st.markdown(render_html_table(result_df, total_str), unsafe_allow_html=True)
 
-    st.dataframe(
-        result_df.style.apply(style_rows, axis=1),
-        use_container_width=True,
-        hide_index=True,
-    )
-
+    st.markdown("<br>", unsafe_allow_html=True)
     st.download_button(
-        label="📥 Download Calculated Excel (.xlsx)",
+        label="Download Output Excel (.xlsx)",
         data=to_excel_bytes(result_df),
         file_name="vlead_break_report.xlsx",
         mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
