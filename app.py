@@ -9,12 +9,12 @@ st.set_page_config(
     initial_sidebar_state="collapsed",
 )
 
-# Modern Dashboard CSS inspired by the attached reference UI
+# Clean Soft-3D Embossed Dashboard CSS
 st.markdown(
     """
     <style>
         .stApp {
-            background-color: #f0f4f9;
+            background: linear-gradient(145deg, #e8edf5 0%, #f4f7fb 100%);
         }
         .block-container {
             padding-top: 1.2rem;
@@ -22,128 +22,126 @@ st.markdown(
             max-width: 1320px;
         }
 
-        /* Top Blue Gradient Banner */
+        /* Embossed Top Header Banner */
         .hero-banner {
-            background: linear-gradient(120deg, #1b4f8c 0%, #2d7dd2 100%);
-            border-radius: 14px;
-            padding: 1.5rem 2rem;
+            background: linear-gradient(135deg, #1b365d 0%, #27528c 100%);
+            border-radius: 16px;
+            padding: 1.35rem 2rem;
             color: #ffffff;
-            margin-bottom: 1.4rem;
-            box-shadow: 0 8px 20px rgba(27, 79, 140, 0.18);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
+            margin-bottom: 1.2rem;
+            box-shadow: 8px 8px 18px rgba(27, 54, 93, 0.22),
+                        -4px -4px 12px rgba(255, 255, 255, 0.75);
         }
         .hero-title {
             font-size: 1.75rem;
             font-weight: 800;
-            letter-spacing: 0.6px;
+            letter-spacing: 0.8px;
             margin: 0;
         }
         .hero-sub {
-            font-size: 0.92rem;
-            opacity: 0.88;
-            margin-top: 0.25rem;
-        }
-        .hero-badge {
-            background: rgba(255, 255, 255, 0.18);
-            border: 1px solid rgba(255, 255, 255, 0.3);
-            padding: 0.45rem 1rem;
-            border-radius: 999px;
-            font-size: 0.82rem;
-            font-weight: 600;
-            white-space: nowrap;
+            font-size: 0.9rem;
+            opacity: 0.9;
+            margin-top: 0.2rem;
         }
 
-        /* White Card Containers */
-        .ui-card {
-            background: #ffffff;
-            border-radius: 14px;
-            padding: 1.2rem 1.4rem;
-            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
-            margin-bottom: 1.2rem;
+        /* Soft 3D Raised Input Container */
+        .input-label {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #1b365d;
+            margin: 0.2rem 0 0.5rem 0.1rem;
         }
 
-        /* KPI Metric Cards with Colored Footer Bars */
+        /* 3D Embossed Buttons */
+        .stButton > button {
+            background: linear-gradient(145deg, #244775, #1b365d) !important;
+            color: #ffffff !important;
+            font-weight: 700 !important;
+            font-size: 0.95rem !important;
+            border-radius: 12px !important;
+            padding: 0.55rem 1.4rem !important;
+            border: 1px solid rgba(255, 255, 255, 0.18) !important;
+            box-shadow: 5px 5px 12px rgba(27, 54, 93, 0.28),
+                        -3px -3px 8px rgba(255, 255, 255, 0.85) !important;
+            width: 100%;
+            transition: all 0.15s ease;
+        }
+        .stButton > button:hover {
+            transform: translateY(-1px);
+            box-shadow: 6px 7px 14px rgba(27, 54, 93, 0.34),
+                        -3px -3px 8px rgba(255, 255, 255, 0.9) !important;
+        }
+        .stButton > button:active {
+            transform: translateY(1px);
+            box-shadow: inset 3px 3px 7px rgba(10, 22, 40, 0.45) !important;
+        }
+
+        /* 3D Embossed KPI Cards */
         .kpi-box {
-            background: #ffffff;
-            border-radius: 12px;
+            background: linear-gradient(145deg, #f8fafd, #e9eff7);
+            border-radius: 14px;
             overflow: hidden;
-            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+            box-shadow: 6px 6px 14px rgba(163, 177, 198, 0.45),
+                        -5px -5px 12px rgba(255, 255, 255, 0.9);
             margin-bottom: 1rem;
         }
         .kpi-body {
-            padding: 1.1rem 1.2rem 0.9rem 1.2rem;
+            padding: 1rem 1.2rem 0.8rem 1.2rem;
         }
         .kpi-val {
-            font-size: 1.8rem;
+            font-size: 1.75rem;
             font-weight: 800;
-            color: #1e293b;
+            color: #1b365d;
             line-height: 1.15;
         }
         .kpi-lbl {
-            font-size: 0.82rem;
-            font-weight: 600;
+            font-size: 0.8rem;
+            font-weight: 700;
             color: #64748b;
-            margin-top: 0.25rem;
+            margin-top: 0.2rem;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
         }
         .kpi-footer {
-            padding: 0.45rem 1.2rem;
-            font-size: 0.78rem;
+            padding: 0.4rem 1.2rem;
+            font-size: 0.76rem;
             font-weight: 700;
             color: #ffffff;
             display: flex;
             justify-content: space-between;
             align-items: center;
         }
-        .bg-blue { background: linear-gradient(90deg, #2563eb, #3b82f6); }
-        .bg-green { background: linear-gradient(90deg, #10b981, #34d399); }
-        .bg-amber { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
-        .bg-coral { background: linear-gradient(90deg, #ef4444, #f87171); }
+        .bg-blue { background: linear-gradient(90deg, #1b365d, #2b6cb0); }
+        .bg-green { background: linear-gradient(90deg, #0f766e, #10b981); }
+        .bg-amber { background: linear-gradient(90deg, #d97706, #f59e0b); }
+        .bg-coral { background: linear-gradient(90deg, #b91c1c, #ef4444); }
 
-        /* Action Buttons */
-        .stButton > button {
-            background: linear-gradient(90deg, #1b365d, #2b5494) !important;
-            color: #ffffff !important;
-            font-weight: 700 !important;
-            font-size: 0.98rem !important;
-            border-radius: 10px !important;
-            padding: 0.58rem 1.2rem !important;
-            border: none !important;
-            width: 100%;
-            box-shadow: 0 4px 10px rgba(27, 54, 93, 0.2);
-            transition: transform 0.1s ease;
-        }
-        .stButton > button:hover {
-            opacity: 0.94;
-            transform: translateY(-1px);
-        }
-
-        /* Exact Dark Navy Output Table matching screenshot */
+        /* Exact Dark Navy Output Table */
         .output-table-wrap {
             background: #ffffff;
-            border-radius: 12px;
+            border-radius: 14px;
             overflow-x: auto;
-            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+            box-shadow: 6px 6px 16px rgba(163, 177, 198, 0.45),
+                        -5px -5px 12px rgba(255, 255, 255, 0.9);
             margin-top: 0.6rem;
         }
         table.vlead-table {
             width: 100%;
             border-collapse: collapse;
             font-family: 'Segoe UI', Calibri, sans-serif;
-            font-size: 0.9rem;
+            font-size: 0.88rem;
         }
         table.vlead-table thead th {
             background-color: #1e3a5f;
             color: #ffffff;
             font-weight: 700;
             text-align: center;
-            padding: 0.65rem 0.7rem;
+            padding: 0.55rem 0.65rem;
             border: 1px solid #162c47;
             white-space: nowrap;
         }
         table.vlead-table tbody td {
-            padding: 0.42rem 0.65rem;
+            padding: 0.34rem 0.6rem;
             border: 1px solid #cbd5e1;
             color: #1e293b;
             white-space: nowrap;
@@ -166,22 +164,19 @@ st.markdown(
             font-weight: 800;
             color: #1e3a5f;
             border-top: 2px solid #1e3a5f;
-            padding: 0.6rem 0.7rem;
+            padding: 0.55rem 0.65rem;
         }
     </style>
     """,
     unsafe_allow_html=True,
 )
 
-# Header Banner
+# Header Banner (badge removed)
 st.markdown(
     """
     <div class="hero-banner">
-        <div>
-            <div class="hero-title">VLEAD BREAK CALCULATOR</div>
-            <div class="hero-sub">Paste your raw swipe rows below and click <b>Break Calculate</b> to generate the exact report.</div>
-        </div>
-        <div class="hero-badge">Work Area: 1ST / 2ND FLOOR MAIN IN</div>
+        <div class="hero-title">VLEAD BREAK CALCULATOR</div>
+        <div class="hero-sub">Paste your raw swipe rows below and click <b>Break Calculate</b> to generate the exact report.</div>
     </div>
     """,
     unsafe_allow_html=True,
@@ -198,7 +193,7 @@ COLUMNS = [
     "Swipe Location",
 ]
 WORK_AREA_READERS = {"1ST FLOOR MAIN IN", "2ND FLOOR MAIN IN"}
-INITIAL_ROWS = 30
+INITIAL_ROWS = 50
 
 
 def make_empty_df(rows: int = INITIAL_ROWS) -> pd.DataFrame:
@@ -321,35 +316,33 @@ if "grid_data" not in st.session_state:
 if "editor_key" not in st.session_state:
     st.session_state["editor_key"] = 0
 
-# --- INPUT CARD ---
-st.markdown("<div class='ui-card'>", unsafe_allow_html=True)
-st.markdown("**1. Paste Raw Swipe Data** *(Click the first cell below, press `Ctrl + V`, then click **Break Calculate**)*")
+# --- INPUT GRID (50 rows, compact height, index hidden) ---
+st.markdown(
+    "<div class='input-label'>1. Paste Raw Swipe Data (Click the first cell below, press <code>Ctrl + V</code>, then click <b>Break Calculate</b>)</div>",
+    unsafe_allow_html=True,
+)
 
 edited_df = st.data_editor(
     st.session_state["grid_data"],
     num_rows="dynamic",
     use_container_width=True,
     height=380,
-    hide_index=False,
+    row_height=26,
+    hide_index=True,
     key=f"data_editor_{st.session_state['editor_key']}",
 )
 
-btn1, btn2, btn3 = st.columns([3, 1, 1])
+st.markdown("<div style='height: 0.5rem;'></div>", unsafe_allow_html=True)
+
+btn1, _, btn2 = st.columns([2, 3, 1.2])
 with btn1:
     calc_clicked = st.button("Break Calculate")
 with btn2:
-    if st.button("+ Add 20 Rows"):
-        extra = make_empty_df(20)
-        st.session_state["grid_data"] = pd.concat([edited_df, extra], ignore_index=True)
-        st.session_state["editor_key"] += 1
-        st.rerun()
-with btn3:
     if st.button("Clear Sheet"):
         st.session_state["grid_data"] = make_empty_df(INITIAL_ROWS)
         st.session_state["editor_key"] += 1
         st.session_state.pop("calc_output", None)
         st.rerun()
-st.markdown("</div>", unsafe_allow_html=True)
 
 if calc_clicked:
     result_df, total_secs, break_count = calculate_breaks(edited_df)
@@ -364,7 +357,9 @@ if "calc_output" in st.session_state:
     total_str = format_seconds(total_secs)
     emp_count = result_df["Staff ID"].replace("", pd.NA).dropna().nunique()
 
-    # 4 Modern KPI Cards matching the reference dashboard
+    st.markdown("<div style='height: 0.8rem;'></div>", unsafe_allow_html=True)
+
+    # 4 Embossed KPI Cards
     k1, k2, k3, k4 = st.columns(4)
     with k1:
         st.markdown(
@@ -419,7 +414,7 @@ if "calc_output" in st.session_state:
             unsafe_allow_html=True,
         )
 
-    # Exact Output Table matching your screenshot
+    # Exact Output Table
     st.markdown(render_html_table(result_df, total_str), unsafe_allow_html=True)
 
     st.markdown("<br>", unsafe_allow_html=True)
