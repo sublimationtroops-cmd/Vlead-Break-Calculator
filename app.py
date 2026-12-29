@@ -1,8 +1,7 @@
 import io
-from datetime import datetime
-from zoneinfo import ZoneInfo
 import pandas as pd
 import streamlit as st
+import streamlit.components.v1 as components
 
 st.set_page_config(
     page_title="VLEAD Break Calculator",
@@ -18,23 +17,11 @@ try:
 except ImportError:
     HAS_OPENPYXL = False
 
-# Live timestamps for banner and clock cards
-now_ist = datetime.now(ZoneInfo("Asia/Kolkata"))
-now_fjt = datetime.now(ZoneInfo("Pacific/Fiji"))
-now_est = datetime.now(ZoneInfo("America/New_York"))
-
-ist_time = now_ist.strftime("%I:%M:%S %p")
-ist_date = now_ist.strftime("%d %b %Y")
-fjt_time = now_fjt.strftime("%I:%M:%S %p")
-fjt_date = now_fjt.strftime("%d %b %Y")
-est_time = now_est.strftime("%I:%M:%S %p")
-est_date = now_est.strftime("%d %b %Y")
-
-# Custom CSS matching the warm cream + stitched leather 3D dashboard
+# Light Green Theme CSS
 st.markdown(
     """
     <style>
-        /* Hide Streamlit default top header bar (Share, Star, GitHub, menu) */
+        /* Hide Streamlit default top header bar */
         header[data-testid="stHeader"],
         #MainMenu,
         footer,
@@ -45,7 +32,7 @@ st.markdown(
         }
 
         .stApp {
-            background-color: #f2ede4;
+            background-color: #eef6f0;
         }
         .block-container {
             padding-top: 1rem !important;
@@ -53,223 +40,25 @@ st.markdown(
             max-width: 1280px;
         }
 
-        /* Outer cream frame matching reference */
-        .top-leather-banner {
-            background: linear-gradient(180deg, #3a2312 0%, #2a180c 100%);
-            border-radius: 18px;
-            padding: 12px;
-            box-shadow: 0 10px 24px rgba(42, 24, 12, 0.28),
-                        inset 0 1px 0 rgba(255, 255, 255, 0.12);
-            margin-bottom: 1.3rem;
-        }
-        .top-leather-inner {
-            border: 1.5px dashed rgba(218, 170, 118, 0.48);
-            border-radius: 12px;
-            padding: 0.85rem 1.4rem;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 1rem;
-        }
-        .brand-left {
-            display: flex;
-            align-items: center;
-            gap: 1rem;
-        }
-        .brand-icon {
-            width: 56px;
-            height: 56px;
-            border-radius: 14px;
-            background: linear-gradient(145deg, #f38a2e, #c95d0d);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #ffffff;
-            font-size: 1.8rem;
-            font-weight: 900;
-            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35),
-                        inset 0 1px 1px rgba(255, 255, 255, 0.45);
-            border: 1.5px dashed rgba(255, 245, 230, 0.65);
-        }
-        .brand-title {
-            font-size: 1.65rem;
-            font-weight: 800;
-            margin: 0;
-            line-height: 1.1;
-            color: #ffffff;
-            letter-spacing: -0.2px;
-        }
-        .brand-title span {
-            color: #f38a2e;
-        }
-        .brand-sub {
-            font-size: 0.82rem;
-            color: #d6c5b3;
-            margin-top: 0.25rem;
-        }
-
-        .banner-right {
-            display: flex;
-            align-items: center;
-            gap: 1.4rem;
-        }
-        .online-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.45rem;
-            background: rgba(18, 12, 8, 0.65);
-            border: 1px solid rgba(255, 255, 255, 0.14);
-            border-radius: 999px;
-            padding: 0.32rem 0.9rem;
-            font-size: 0.72rem;
-            font-weight: 800;
-            letter-spacing: 0.8px;
-            color: #f8fafc;
-            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.4);
-        }
-        .online-dot {
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            background-color: #22c55e;
-            box-shadow: 0 0 8px #22c55e;
-        }
-        .banner-clock {
-            text-align: right;
-            line-height: 1.15;
-        }
-        .banner-time {
-            font-family: 'Courier New', monospace;
-            font-size: 1.25rem;
-            font-weight: 800;
-            color: #ffffff;
-            letter-spacing: 1px;
-        }
-        .banner-date {
-            font-size: 0.72rem;
-            color: #d6c5b3;
-            margin-top: 2px;
-        }
-        .hsenid-badge {
-            display: inline-block;
-            margin-top: 5px;
-            background: linear-gradient(145deg, #f38a2e, #c95d0d);
-            color: #ffffff;
-            font-size: 0.68rem;
-            font-weight: 800;
-            padding: 0.18rem 0.75rem;
-            border-radius: 6px;
-            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.35);
-        }
-
-        /* Welcome section + 3 screwed clock cards */
-        .welcome-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 1.2rem;
-            margin-bottom: 1.25rem;
-        }
-        .welcome-left h2 {
-            font-size: 1.35rem;
-            font-weight: 800;
-            color: #1f1f1f;
-            margin: 0 0 0.35rem 0;
-        }
-        .welcome-left p {
-            font-size: 0.88rem;
-            color: #5c574f;
-            margin: 0 0 0.85rem 0;
-        }
-        .pill-group {
-            display: flex;
-            gap: 0.65rem;
-            flex-wrap: wrap;
-        }
-        .feature-pill {
-            background: #fdfbf7;
-            border: 1px solid #e5dfd3;
-            border-radius: 999px;
-            padding: 0.38rem 0.95rem;
-            font-size: 0.76rem;
-            font-weight: 700;
-            color: #2c2620;
-            box-shadow: 3px 3px 8px rgba(140, 128, 110, 0.18),
-                        -2px -2px 6px rgba(255, 255, 255, 0.9);
-            display: inline-flex;
-            align-items: center;
-            gap: 0.4rem;
-        }
-
-        .clock-cards-wrap {
-            display: flex;
-            gap: 0.85rem;
-            flex-wrap: wrap;
-        }
-        .clock-card {
-            position: relative;
-            width: 148px;
-            background: linear-gradient(145deg, #fdfcf9, #f0ebe2);
-            border: 1px solid #dfd7c9;
-            border-radius: 14px;
-            padding: 0.9rem 0.95rem;
-            box-shadow: 5px 5px 12px rgba(135, 122, 102, 0.22),
-                        -3px -3px 8px rgba(255, 255, 255, 0.9);
-        }
-        .screw {
-            position: absolute;
-            width: 6px;
-            height: 6px;
-            border-radius: 50%;
-            background: radial-gradient(circle at 30% 30%, #e5e7eb, #9ca3af);
-            box-shadow: inset 0 1px 1px rgba(0,0,0,0.25);
-        }
-        .screw.tl { top: 6px; left: 6px; }
-        .screw.tr { top: 6px; right: 6px; }
-        .screw.bl { bottom: 6px; left: 6px; }
-        .screw.br { bottom: 6px; right: 6px; }
-
-        .cc-zone {
-            font-size: 0.68rem;
-            font-weight: 800;
-            color: #c95d0d;
-            letter-spacing: 0.5px;
-            margin-bottom: 0.2rem;
-        }
-        .cc-time {
-            font-family: 'Courier New', monospace;
-            font-size: 0.95rem;
-            font-weight: 800;
-            color: #1f1f1f;
-            white-space: nowrap;
-        }
-        .cc-date {
-            font-size: 0.66rem;
-            color: #6b655c;
-            margin-top: 0.18rem;
-        }
-
         /* Label above input grid */
         .input-label {
             font-size: 0.95rem;
             font-weight: 700;
-            color: #2a180c;
-            margin: 0.3rem 0 0.5rem 0.15rem;
+            color: #16442c;
+            margin: 0.25rem 0 0.5rem 0.15rem;
         }
 
-        /* Tactile 3D Buttons */
+        /* Light Green 3D Embossed Buttons */
         .stButton > button, .stDownloadButton > button {
-            background: linear-gradient(145deg, #f38a2e, #c95d0d) !important;
+            background: linear-gradient(145deg, #34a853, #207245) !important;
             color: #ffffff !important;
             font-weight: 700 !important;
             font-size: 0.95rem !important;
             border-radius: 12px !important;
             padding: 0.58rem 1.4rem !important;
-            border: 1px solid rgba(255, 255, 255, 0.28) !important;
-            box-shadow: 4px 5px 12px rgba(42, 24, 12, 0.22),
-                        -2px -2px 8px rgba(255, 255, 255, 0.85) !important;
+            border: 1px solid rgba(255, 255, 255, 0.3) !important;
+            box-shadow: 4px 5px 12px rgba(22, 68, 44, 0.22),
+                        -2px -2px 8px rgba(255, 255, 255, 0.9) !important;
             width: 100%;
             transition: all 0.15s ease;
         }
@@ -280,12 +69,12 @@ st.markdown(
 
         /* Embossed KPI Cards */
         .kpi-box {
-            background: linear-gradient(145deg, #fdfcf9, #ede7dc);
+            background: linear-gradient(145deg, #f9fdf9, #e1f0e6);
             border-radius: 14px;
             overflow: hidden;
-            border: 1px solid #dfd7c9;
-            box-shadow: 5px 5px 14px rgba(135, 122, 102, 0.22),
-                        -4px -4px 10px rgba(255, 255, 255, 0.9);
+            border: 1px solid #c5e1cf;
+            box-shadow: 5px 5px 14px rgba(32, 92, 58, 0.16),
+                        -4px -4px 10px rgba(255, 255, 255, 0.95);
             margin-bottom: 1rem;
         }
         .kpi-body {
@@ -294,13 +83,13 @@ st.markdown(
         .kpi-val {
             font-size: 1.8rem;
             font-weight: 800;
-            color: #2a180c;
+            color: #16442c;
             line-height: 1.15;
         }
         .kpi-lbl {
             font-size: 0.76rem;
             font-weight: 700;
-            color: #6b655c;
+            color: #4b6b58;
             margin-top: 0.22rem;
             text-transform: uppercase;
             letter-spacing: 0.5px;
@@ -314,18 +103,18 @@ st.markdown(
             justify-content: space-between;
             align-items: center;
         }
-        .bg-blue { background: linear-gradient(90deg, #1b365d, #2b6cb0); }
-        .bg-green { background: linear-gradient(90deg, #0d6e66, #10b981); }
-        .bg-amber { background: linear-gradient(90deg, #c95d0d, #f38a2e); }
+        .bg-green1 { background: linear-gradient(90deg, #1b5e3a, #2e8b57); }
+        .bg-green2 { background: linear-gradient(90deg, #0d6e66, #10b981); }
+        .bg-amber { background: linear-gradient(90deg, #c97a0d, #f3a82e); }
         .bg-coral { background: linear-gradient(90deg, #991b1b, #ef4444); }
 
-        /* Exact Dark Navy Output Table */
+        /* Output Table */
         .output-table-wrap {
             background: #ffffff;
             border-radius: 14px;
             overflow-x: auto;
-            border: 1px solid #dfd7c9;
-            box-shadow: 6px 6px 16px rgba(135, 122, 102, 0.2),
+            border: 1px solid #c5e1cf;
+            box-shadow: 6px 6px 16px rgba(32, 92, 58, 0.14),
                         -4px -4px 10px rgba(255, 255, 255, 0.9);
             margin-top: 0.6rem;
         }
@@ -351,10 +140,10 @@ st.markdown(
             white-space: nowrap;
         }
         table.vlead-table tbody tr:nth-child(even) {
-            background-color: #f8fafc;
+            background-color: #f4faf6;
         }
         table.vlead-table tbody tr:hover {
-            background-color: #eef4ff;
+            background-color: #e6f5ec;
         }
         td.center { text-align: center; }
         td.left { text-align: left; }
@@ -364,10 +153,10 @@ st.markdown(
             color: #0f172a;
         }
         tr.total-row td {
-            background-color: #e2efda !important;
+            background-color: #d4edda !important;
             font-weight: 800;
-            color: #1e3a5f;
-            border-top: 2px solid #1e3a5f;
+            color: #16442c;
+            border-top: 2px solid #1b5e3a;
             padding: 0.58rem 0.68rem;
         }
     </style>
@@ -375,65 +164,169 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-# --- TOP LEATHER-STITCHED BANNER ---
-st.markdown(
-    f"""
-    <div class="top-leather-banner">
-        <div class="top-leather-inner">
-            <div class="brand-left">
-                <div class="brand-icon">V</div>
-                <div>
-                    <div class="brand-title">VLEAD <span>Break Calculator</span></div>
-                    <div class="brand-sub">Swipe Log Break Time Calculator</div>
-                </div>
+# --- TOP LIGHT-GREEN STITCHED BANNER WITH LIVE RUNNING IST CLOCK ---
+components.html(
+    """
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+        body { background: transparent; padding: 4px 2px 10px 2px; }
+        .top-banner {
+          background: linear-gradient(135deg, #216e45 0%, #2e8b57 100%);
+          border-radius: 18px;
+          padding: 12px;
+          box-shadow: 0 8px 20px rgba(22, 68, 44, 0.25),
+                      inset 0 1px 0 rgba(255, 255, 255, 0.22);
+        }
+        .top-inner {
+          border: 1.5px dashed rgba(212, 245, 224, 0.6);
+          border-radius: 12px;
+          padding: 0.85rem 1.4rem;
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          flex-wrap: wrap;
+          gap: 1rem;
+        }
+        .brand-left {
+          display: flex;
+          align-items: center;
+          gap: 1rem;
+        }
+        .brand-icon {
+          width: 54px;
+          height: 54px;
+          border-radius: 14px;
+          background: linear-gradient(145deg, #6ee7a0, #2fb36c);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          color: #0f3d23;
+          font-size: 1.8rem;
+          font-weight: 900;
+          box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2),
+                      inset 0 1px 1px rgba(255, 255, 255, 0.65);
+          border: 1.5px dashed rgba(255, 255, 255, 0.75);
+        }
+        .brand-title {
+          font-size: 1.65rem;
+          font-weight: 800;
+          line-height: 1.1;
+          color: #ffffff;
+          letter-spacing: -0.2px;
+        }
+        .brand-title span {
+          color: #a7f3c8;
+        }
+        .brand-sub {
+          font-size: 0.82rem;
+          color: #daf5e5;
+          margin-top: 0.25rem;
+        }
+        .banner-right {
+          display: flex;
+          align-items: center;
+          gap: 1.35rem;
+        }
+        .online-pill {
+          display: inline-flex;
+          align-items: center;
+          gap: 0.45rem;
+          background: rgba(12, 46, 27, 0.55);
+          border: 1px solid rgba(255, 255, 255, 0.22);
+          border-radius: 999px;
+          padding: 0.34rem 0.9rem;
+          font-size: 0.72rem;
+          font-weight: 800;
+          letter-spacing: 0.8px;
+          color: #f8fafc;
+          box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.28);
+        }
+        .online-dot {
+          width: 8px;
+          height: 8px;
+          border-radius: 50%;
+          background-color: #4ade80;
+          box-shadow: 0 0 8px #4ade80;
+        }
+        .banner-clock {
+          text-align: right;
+          line-height: 1.15;
+        }
+        .banner-time {
+          font-family: 'Courier New', monospace;
+          font-size: 1.3rem;
+          font-weight: 800;
+          color: #ffffff;
+          letter-spacing: 1px;
+        }
+        .banner-date {
+          font-size: 0.74rem;
+          color: #daf5e5;
+          margin-top: 2px;
+        }
+        .hsenid-badge {
+          display: inline-block;
+          margin-top: 5px;
+          background: linear-gradient(145deg, #6ee7a0, #2fb36c);
+          color: #0f3d23;
+          font-size: 0.68rem;
+          font-weight: 800;
+          padding: 0.18rem 0.75rem;
+          border-radius: 6px;
+          box-shadow: 0 2px 5px rgba(0, 0, 0, 0.22);
+        }
+      </style>
+    </head>
+    <body>
+      <div class="top-banner">
+        <div class="top-inner">
+          <div class="brand-left">
+            <div class="brand-icon">V</div>
+            <div>
+              <div class="brand-title">VLEAD <span>Break Calculator</span></div>
+              <div class="brand-sub">Swipe Log Break Time Calculator</div>
             </div>
-            <div class="banner-right">
-                <div class="online-pill"><span class="online-dot"></span>ONLINE</div>
-                <div class="banner-clock">
-                    <div class="banner-time">{ist_time}</div>
-                    <div class="banner-date">{ist_date}</div>
-                    <div class="hsenid-badge">Hsenid</div>
-                </div>
+          </div>
+          <div class="banner-right">
+            <div class="online-pill"><span class="online-dot"></span>ONLINE</div>
+            <div class="banner-clock">
+              <div class="banner-time" id="live-time">--:--:-- --</div>
+              <div class="banner-date" id="live-date">-- --- ----</div>
+              <div class="hsenid-badge">Hsenid</div>
             </div>
+          </div>
         </div>
-    </div>
+      </div>
 
-    <div class="welcome-row">
-        <div class="welcome-left">
-            <h2>Welcome Back Sublimation Team...! 👋</h2>
-            <p>Paste your raw swipe data below and get the formatted break calculation instantly.</p>
-            <div class="pill-group">
-                <span class="feature-pill">🔍 No Steps</span>
-                <span class="feature-pill">💻 No Manual Counting</span>
-                <span class="feature-pill">⚡ Instant Excel</span>
-            </div>
-        </div>
-        <div class="clock-cards-wrap">
-            <div class="clock-card">
-                <span class="screw tl"></span><span class="screw tr"></span>
-                <span class="screw bl"></span><span class="screw br"></span>
-                <div class="cc-zone">🇮🇳 IST</div>
-                <div class="cc-time">{ist_time}</div>
-                <div class="cc-date">{ist_date}</div>
-            </div>
-            <div class="clock-card">
-                <span class="screw tl"></span><span class="screw tr"></span>
-                <span class="screw bl"></span><span class="screw br"></span>
-                <div class="cc-zone">🇫🇯 FJT</div>
-                <div class="cc-time">{fjt_time}</div>
-                <div class="cc-date">{fjt_date}</div>
-            </div>
-            <div class="clock-card">
-                <span class="screw tl"></span><span class="screw tr"></span>
-                <span class="screw bl"></span><span class="screw br"></span>
-                <div class="cc-zone">🇺🇸 EST</div>
-                <div class="cc-time">{est_time}</div>
-                <div class="cc-date">{est_date}</div>
-            </div>
-        </div>
-    </div>
+      <script>
+        function updateISTClock() {
+          const now = new Date();
+          const timeStr = now.toLocaleTimeString('en-US', {
+            timeZone: 'Asia/Kolkata',
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit',
+            hour12: true
+          });
+          const dateStr = now.toLocaleDateString('en-GB', {
+            timeZone: 'Asia/Kolkata',
+            day: '2-digit',
+            month: 'short',
+            year: 'numeric'
+          });
+          document.getElementById('live-time').textContent = timeStr;
+          document.getElementById('live-date').textContent = dateStr;
+        }
+        updateISTClock();
+        setInterval(updateISTClock, 1000);
+      </script>
+    </body>
+    </html>
     """,
-    unsafe_allow_html=True,
+    height=124,
 )
 
 COLUMNS = [
@@ -570,7 +463,7 @@ if "grid_data" not in st.session_state:
 if "editor_key" not in st.session_state:
     st.session_state["editor_key"] = 0
 
-# --- INPUT GRID (50 rows, compact height, index hidden) ---
+# --- INPUT GRID (50 rows, compact height, no left gutter) ---
 st.markdown(
     "<div class='input-label'>1. Paste Raw Swipe Data (Click the first cell below, press <code>Ctrl + V</code>, then click <b>Break Calculate</b>)</div>",
     unsafe_allow_html=True,
@@ -578,7 +471,7 @@ st.markdown(
 
 edited_df = st.data_editor(
     st.session_state["grid_data"],
-    num_rows="dynamic",
+    num_rows="fixed",
     use_container_width=True,
     height=380,
     row_height=26,
@@ -623,7 +516,7 @@ if "calc_output" in st.session_state:
                     <div class="kpi-val">{total_str}</div>
                     <div class="kpi-lbl">Overall Total Break</div>
                 </div>
-                <div class="kpi-footer bg-blue"><span>HH:MM:SS</span><span>TOTAL</span></div>
+                <div class="kpi-footer bg-green1"><span>HH:MM:SS</span><span>TOTAL</span></div>
             </div>
             """,
             unsafe_allow_html=True,
@@ -636,7 +529,7 @@ if "calc_output" in st.session_state:
                     <div class="kpi-val">{len(result_df)}</div>
                     <div class="kpi-lbl">Total Swipe Records</div>
                 </div>
-                <div class="kpi-footer bg-green"><span>Rows Processed</span><span>INPUT</span></div>
+                <div class="kpi-footer bg-green2"><span>Rows Processed</span><span>INPUT</span></div>
             </div>
             """,
             unsafe_allow_html=True,
