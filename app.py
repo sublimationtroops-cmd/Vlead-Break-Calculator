@@ -9,120 +9,136 @@ st.set_page_config(
     initial_sidebar_state="collapsed",
 )
 
-# Clean Soft-3D Embossed Dashboard CSS
+# Check if openpyxl is available so the app never crashes on Streamlit Cloud
+try:
+    import openpyxl  # noqa: F401
+    HAS_OPENPYXL = True
+except ImportError:
+    HAS_OPENPYXL = False
+
+# Strong 3D Embossed / Skeuomorphic Dashboard CSS
 st.markdown(
     """
     <style>
         .stApp {
-            background: linear-gradient(145deg, #e8edf5 0%, #f4f7fb 100%);
+            background: #e3e9f2;
         }
         .block-container {
-            padding-top: 1.2rem;
+            padding-top: 1.4rem;
             padding-bottom: 2.5rem;
             max-width: 1320px;
         }
 
-        /* Embossed Top Header Banner */
+        /* 3D Embossed Top Header Banner */
         .hero-banner {
-            background: linear-gradient(135deg, #1b365d 0%, #27528c 100%);
-            border-radius: 16px;
-            padding: 1.35rem 2rem;
+            background: linear-gradient(145deg, #1e4273, #152c4e);
+            border-radius: 18px;
+            padding: 1.3rem 2rem;
             color: #ffffff;
-            margin-bottom: 1.2rem;
-            box-shadow: 8px 8px 18px rgba(27, 54, 93, 0.22),
-                        -4px -4px 12px rgba(255, 255, 255, 0.75);
+            margin-bottom: 1.4rem;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            box-shadow: 10px 10px 22px #bcc6d6,
+                        -6px -6px 16px #ffffff,
+                        inset 0 1px 0 rgba(255, 255, 255, 0.28);
         }
         .hero-title {
-            font-size: 1.75rem;
+            font-size: 1.8rem;
             font-weight: 800;
-            letter-spacing: 0.8px;
+            letter-spacing: 0.9px;
             margin: 0;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.35);
         }
         .hero-sub {
             font-size: 0.9rem;
             opacity: 0.9;
-            margin-top: 0.2rem;
+            margin-top: 0.25rem;
         }
 
-        /* Soft 3D Raised Input Container */
+        /* Label above input grid */
         .input-label {
-            font-size: 0.95rem;
+            font-size: 0.96rem;
             font-weight: 700;
-            color: #1b365d;
-            margin: 0.2rem 0 0.5rem 0.1rem;
+            color: #152c4e;
+            margin: 0.2rem 0 0.55rem 0.2rem;
         }
 
-        /* 3D Embossed Buttons */
-        .stButton > button {
-            background: linear-gradient(145deg, #244775, #1b365d) !important;
+        /* Tactile 3D Embossed Buttons */
+        .stButton > button, .stDownloadButton > button {
+            background: linear-gradient(145deg, #27538c, #163054) !important;
             color: #ffffff !important;
             font-weight: 700 !important;
-            font-size: 0.95rem !important;
-            border-radius: 12px !important;
-            padding: 0.55rem 1.4rem !important;
-            border: 1px solid rgba(255, 255, 255, 0.18) !important;
-            box-shadow: 5px 5px 12px rgba(27, 54, 93, 0.28),
-                        -3px -3px 8px rgba(255, 255, 255, 0.85) !important;
+            font-size: 0.96rem !important;
+            border-radius: 14px !important;
+            padding: 0.6rem 1.5rem !important;
+            border: 1px solid rgba(255, 255, 255, 0.22) !important;
+            box-shadow: 6px 6px 14px #b8c2d2,
+                        -4px -4px 10px #ffffff,
+                        inset 0 1px 1px rgba(255, 255, 255, 0.35) !important;
             width: 100%;
             transition: all 0.15s ease;
         }
-        .stButton > button:hover {
-            transform: translateY(-1px);
-            box-shadow: 6px 7px 14px rgba(27, 54, 93, 0.34),
-                        -3px -3px 8px rgba(255, 255, 255, 0.9) !important;
+        .stButton > button:hover, .stDownloadButton > button:hover {
+            transform: translateY(-2px);
+            box-shadow: 8px 9px 18px #aeb9cb,
+                        -4px -4px 12px #ffffff,
+                        inset 0 1px 1px rgba(255, 255, 255, 0.4) !important;
         }
-        .stButton > button:active {
+        .stButton > button:active, .stDownloadButton > button:active {
             transform: translateY(1px);
-            box-shadow: inset 3px 3px 7px rgba(10, 22, 40, 0.45) !important;
+            box-shadow: inset 4px 4px 9px rgba(8, 18, 35, 0.6) !important;
         }
 
         /* 3D Embossed KPI Cards */
         .kpi-box {
-            background: linear-gradient(145deg, #f8fafd, #e9eff7);
-            border-radius: 14px;
+            background: linear-gradient(145deg, #edf2f8, #d8e1ed);
+            border-radius: 16px;
             overflow: hidden;
-            box-shadow: 6px 6px 14px rgba(163, 177, 198, 0.45),
-                        -5px -5px 12px rgba(255, 255, 255, 0.9);
-            margin-bottom: 1rem;
+            border: 1px solid rgba(255, 255, 255, 0.7);
+            box-shadow: 8px 8px 18px #bec8d8,
+                        -6px -6px 14px #ffffff;
+            margin-bottom: 1.1rem;
         }
         .kpi-body {
-            padding: 1rem 1.2rem 0.8rem 1.2rem;
+            padding: 1.1rem 1.3rem 0.85rem 1.3rem;
         }
         .kpi-val {
-            font-size: 1.75rem;
+            font-size: 1.85rem;
             font-weight: 800;
-            color: #1b365d;
+            color: #152c4e;
             line-height: 1.15;
+            text-shadow: 1px 1px 0 #ffffff;
         }
         .kpi-lbl {
-            font-size: 0.8rem;
+            font-size: 0.78rem;
             font-weight: 700;
-            color: #64748b;
-            margin-top: 0.2rem;
+            color: #5b6b82;
+            margin-top: 0.25rem;
             text-transform: uppercase;
-            letter-spacing: 0.4px;
+            letter-spacing: 0.5px;
         }
         .kpi-footer {
-            padding: 0.4rem 1.2rem;
+            padding: 0.42rem 1.3rem;
             font-size: 0.76rem;
             font-weight: 700;
             color: #ffffff;
             display: flex;
             justify-content: space-between;
             align-items: center;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.12);
         }
-        .bg-blue { background: linear-gradient(90deg, #1b365d, #2b6cb0); }
-        .bg-green { background: linear-gradient(90deg, #0f766e, #10b981); }
-        .bg-amber { background: linear-gradient(90deg, #d97706, #f59e0b); }
-        .bg-coral { background: linear-gradient(90deg, #b91c1c, #ef4444); }
+        .bg-blue { background: linear-gradient(90deg, #163054, #2b6cb0); }
+        .bg-green { background: linear-gradient(90deg, #0d6e66, #10b981); }
+        .bg-amber { background: linear-gradient(90deg, #c26a04, #f59e0b); }
+        .bg-coral { background: linear-gradient(90deg, #a61b1b, #ef4444); }
 
-        /* Exact Dark Navy Output Table */
+        /* 3D Raised Wrapper for the Output Table */
         .output-table-wrap {
             background: #ffffff;
-            border-radius: 14px;
+            border-radius: 16px;
             overflow-x: auto;
-            box-shadow: 6px 6px 16px rgba(163, 177, 198, 0.45),
-                        -5px -5px 12px rgba(255, 255, 255, 0.9);
+            border: 1px solid rgba(255, 255, 255, 0.85);
+            box-shadow: 8px 8px 20px #bcc6d6,
+                        -6px -6px 14px #ffffff;
             margin-top: 0.6rem;
         }
         table.vlead-table {
@@ -136,7 +152,7 @@ st.markdown(
             color: #ffffff;
             font-weight: 700;
             text-align: center;
-            padding: 0.55rem 0.65rem;
+            padding: 0.58rem 0.68rem;
             border: 1px solid #162c47;
             white-space: nowrap;
         }
@@ -164,14 +180,14 @@ st.markdown(
             font-weight: 800;
             color: #1e3a5f;
             border-top: 2px solid #1e3a5f;
-            padding: 0.55rem 0.65rem;
+            padding: 0.58rem 0.68rem;
         }
     </style>
     """,
     unsafe_allow_html=True,
 )
 
-# Header Banner (badge removed)
+# Header Banner
 st.markdown(
     """
     <div class="hero-banner">
@@ -332,7 +348,7 @@ edited_df = st.data_editor(
     key=f"data_editor_{st.session_state['editor_key']}",
 )
 
-st.markdown("<div style='height: 0.5rem;'></div>", unsafe_allow_html=True)
+st.markdown("<div style='height: 0.6rem;'></div>", unsafe_allow_html=True)
 
 btn1, _, btn2 = st.columns([2, 3, 1.2])
 with btn1:
@@ -357,7 +373,7 @@ if "calc_output" in st.session_state:
     total_str = format_seconds(total_secs)
     emp_count = result_df["Staff ID"].replace("", pd.NA).dropna().nunique()
 
-    st.markdown("<div style='height: 0.8rem;'></div>", unsafe_allow_html=True)
+    st.markdown("<div style='height: 0.9rem;'></div>", unsafe_allow_html=True)
 
     # 4 Embossed KPI Cards
     k1, k2, k3, k4 = st.columns(4)
@@ -418,9 +434,21 @@ if "calc_output" in st.session_state:
     st.markdown(render_html_table(result_df, total_str), unsafe_allow_html=True)
 
     st.markdown("<br>", unsafe_allow_html=True)
-    st.download_button(
-        label="Download Output Excel (.xlsx)",
-        data=to_excel_bytes(result_df),
-        file_name="vlead_break_report.xlsx",
-        mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-    )
+
+    dl_col, _ = st.columns([2, 4])
+    with dl_col:
+        if HAS_OPENPYXL:
+            st.download_button(
+                label="Download Output Excel (.xlsx)",
+                data=to_excel_bytes(result_df),
+                file_name="vlead_break_report.xlsx",
+                mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            )
+        else:
+            st.download_button(
+                label="Download Output CSV (.csv)",
+                data=result_df.to_csv(index=False).encode("utf-8"),
+                file_name="vlead_break_report.csv",
+                mime="text/csv",
+            )
+            st.caption("Tip: Add `openpyxl` to `requirements.txt` in GitHub to enable `.xlsx` downloads.")
