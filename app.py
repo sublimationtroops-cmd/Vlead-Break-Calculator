@@ -1,144 +1,332 @@
 import io
+from datetime import datetime
+from zoneinfo import ZoneInfo
 import pandas as pd
 import streamlit as st
 
 st.set_page_config(
-    page_title="VLEAD BREAK CALCULATOR",
+    page_title="VLEAD Break Calculator",
     page_icon="⏱️",
     layout="wide",
     initial_sidebar_state="collapsed",
 )
 
-# Check if openpyxl is available so the app never crashes on Streamlit Cloud
+# Check if openpyxl is available so the app won't crash on Streamlit Cloud
 try:
     import openpyxl  # noqa: F401
     HAS_OPENPYXL = True
 except ImportError:
     HAS_OPENPYXL = False
 
-# Strong 3D Embossed / Skeuomorphic Dashboard CSS
+# Live timestamps for banner and clock cards
+now_ist = datetime.now(ZoneInfo("Asia/Kolkata"))
+now_fjt = datetime.now(ZoneInfo("Pacific/Fiji"))
+now_est = datetime.now(ZoneInfo("America/New_York"))
+
+ist_time = now_ist.strftime("%I:%M:%S %p")
+ist_date = now_ist.strftime("%d %b %Y")
+fjt_time = now_fjt.strftime("%I:%M:%S %p")
+fjt_date = now_fjt.strftime("%d %b %Y")
+est_time = now_est.strftime("%I:%M:%S %p")
+est_date = now_est.strftime("%d %b %Y")
+
+# Custom CSS matching the warm cream + stitched leather 3D dashboard
 st.markdown(
     """
     <style>
-        .stApp {
-            background: #e3e9f2;
-        }
-        .block-container {
-            padding-top: 1.4rem;
-            padding-bottom: 2.5rem;
-            max-width: 1320px;
+        /* Hide Streamlit default top header bar (Share, Star, GitHub, menu) */
+        header[data-testid="stHeader"],
+        #MainMenu,
+        footer,
+        div[data-testid="stToolbar"],
+        div[data-testid="stDecoration"] {
+            display: none !important;
+            visibility: hidden !important;
         }
 
-        /* 3D Embossed Top Header Banner */
-        .hero-banner {
-            background: linear-gradient(145deg, #1e4273, #152c4e);
+        .stApp {
+            background-color: #f2ede4;
+        }
+        .block-container {
+            padding-top: 1rem !important;
+            padding-bottom: 2.5rem;
+            max-width: 1280px;
+        }
+
+        /* Outer cream frame matching reference */
+        .top-leather-banner {
+            background: linear-gradient(180deg, #3a2312 0%, #2a180c 100%);
             border-radius: 18px;
-            padding: 1.3rem 2rem;
+            padding: 12px;
+            box-shadow: 0 10px 24px rgba(42, 24, 12, 0.28),
+                        inset 0 1px 0 rgba(255, 255, 255, 0.12);
+            margin-bottom: 1.3rem;
+        }
+        .top-leather-inner {
+            border: 1.5px dashed rgba(218, 170, 118, 0.48);
+            border-radius: 12px;
+            padding: 0.85rem 1.4rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        .brand-left {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        .brand-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 14px;
+            background: linear-gradient(145deg, #f38a2e, #c95d0d);
+            display: flex;
+            align-items: center;
+            justify-content: center;
             color: #ffffff;
-            margin-bottom: 1.4rem;
-            border: 1px solid rgba(255, 255, 255, 0.16);
-            box-shadow: 10px 10px 22px #bcc6d6,
-                        -6px -6px 16px #ffffff,
-                        inset 0 1px 0 rgba(255, 255, 255, 0.28);
-        }
-        .hero-title {
             font-size: 1.8rem;
-            font-weight: 800;
-            letter-spacing: 0.9px;
-            margin: 0;
-            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.35);
+            font-weight: 900;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35),
+                        inset 0 1px 1px rgba(255, 255, 255, 0.45);
+            border: 1.5px dashed rgba(255, 245, 230, 0.65);
         }
-        .hero-sub {
-            font-size: 0.9rem;
-            opacity: 0.9;
+        .brand-title {
+            font-size: 1.65rem;
+            font-weight: 800;
+            margin: 0;
+            line-height: 1.1;
+            color: #ffffff;
+            letter-spacing: -0.2px;
+        }
+        .brand-title span {
+            color: #f38a2e;
+        }
+        .brand-sub {
+            font-size: 0.82rem;
+            color: #d6c5b3;
             margin-top: 0.25rem;
+        }
+
+        .banner-right {
+            display: flex;
+            align-items: center;
+            gap: 1.4rem;
+        }
+        .online-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            background: rgba(18, 12, 8, 0.65);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 999px;
+            padding: 0.32rem 0.9rem;
+            font-size: 0.72rem;
+            font-weight: 800;
+            letter-spacing: 0.8px;
+            color: #f8fafc;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.4);
+        }
+        .online-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: #22c55e;
+            box-shadow: 0 0 8px #22c55e;
+        }
+        .banner-clock {
+            text-align: right;
+            line-height: 1.15;
+        }
+        .banner-time {
+            font-family: 'Courier New', monospace;
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: #ffffff;
+            letter-spacing: 1px;
+        }
+        .banner-date {
+            font-size: 0.72rem;
+            color: #d6c5b3;
+            margin-top: 2px;
+        }
+        .hsenid-badge {
+            display: inline-block;
+            margin-top: 5px;
+            background: linear-gradient(145deg, #f38a2e, #c95d0d);
+            color: #ffffff;
+            font-size: 0.68rem;
+            font-weight: 800;
+            padding: 0.18rem 0.75rem;
+            border-radius: 6px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.35);
+        }
+
+        /* Welcome section + 3 screwed clock cards */
+        .welcome-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1.2rem;
+            margin-bottom: 1.25rem;
+        }
+        .welcome-left h2 {
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: #1f1f1f;
+            margin: 0 0 0.35rem 0;
+        }
+        .welcome-left p {
+            font-size: 0.88rem;
+            color: #5c574f;
+            margin: 0 0 0.85rem 0;
+        }
+        .pill-group {
+            display: flex;
+            gap: 0.65rem;
+            flex-wrap: wrap;
+        }
+        .feature-pill {
+            background: #fdfbf7;
+            border: 1px solid #e5dfd3;
+            border-radius: 999px;
+            padding: 0.38rem 0.95rem;
+            font-size: 0.76rem;
+            font-weight: 700;
+            color: #2c2620;
+            box-shadow: 3px 3px 8px rgba(140, 128, 110, 0.18),
+                        -2px -2px 6px rgba(255, 255, 255, 0.9);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .clock-cards-wrap {
+            display: flex;
+            gap: 0.85rem;
+            flex-wrap: wrap;
+        }
+        .clock-card {
+            position: relative;
+            width: 148px;
+            background: linear-gradient(145deg, #fdfcf9, #f0ebe2);
+            border: 1px solid #dfd7c9;
+            border-radius: 14px;
+            padding: 0.9rem 0.95rem;
+            box-shadow: 5px 5px 12px rgba(135, 122, 102, 0.22),
+                        -3px -3px 8px rgba(255, 255, 255, 0.9);
+        }
+        .screw {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, #e5e7eb, #9ca3af);
+            box-shadow: inset 0 1px 1px rgba(0,0,0,0.25);
+        }
+        .screw.tl { top: 6px; left: 6px; }
+        .screw.tr { top: 6px; right: 6px; }
+        .screw.bl { bottom: 6px; left: 6px; }
+        .screw.br { bottom: 6px; right: 6px; }
+
+        .cc-zone {
+            font-size: 0.68rem;
+            font-weight: 800;
+            color: #c95d0d;
+            letter-spacing: 0.5px;
+            margin-bottom: 0.2rem;
+        }
+        .cc-time {
+            font-family: 'Courier New', monospace;
+            font-size: 0.95rem;
+            font-weight: 800;
+            color: #1f1f1f;
+            white-space: nowrap;
+        }
+        .cc-date {
+            font-size: 0.66rem;
+            color: #6b655c;
+            margin-top: 0.18rem;
         }
 
         /* Label above input grid */
         .input-label {
-            font-size: 0.96rem;
+            font-size: 0.95rem;
             font-weight: 700;
-            color: #152c4e;
-            margin: 0.2rem 0 0.55rem 0.2rem;
+            color: #2a180c;
+            margin: 0.3rem 0 0.5rem 0.15rem;
         }
 
-        /* Tactile 3D Embossed Buttons */
+        /* Tactile 3D Buttons */
         .stButton > button, .stDownloadButton > button {
-            background: linear-gradient(145deg, #27538c, #163054) !important;
+            background: linear-gradient(145deg, #f38a2e, #c95d0d) !important;
             color: #ffffff !important;
             font-weight: 700 !important;
-            font-size: 0.96rem !important;
-            border-radius: 14px !important;
-            padding: 0.6rem 1.5rem !important;
-            border: 1px solid rgba(255, 255, 255, 0.22) !important;
-            box-shadow: 6px 6px 14px #b8c2d2,
-                        -4px -4px 10px #ffffff,
-                        inset 0 1px 1px rgba(255, 255, 255, 0.35) !important;
+            font-size: 0.95rem !important;
+            border-radius: 12px !important;
+            padding: 0.58rem 1.4rem !important;
+            border: 1px solid rgba(255, 255, 255, 0.28) !important;
+            box-shadow: 4px 5px 12px rgba(42, 24, 12, 0.22),
+                        -2px -2px 8px rgba(255, 255, 255, 0.85) !important;
             width: 100%;
             transition: all 0.15s ease;
         }
         .stButton > button:hover, .stDownloadButton > button:hover {
-            transform: translateY(-2px);
-            box-shadow: 8px 9px 18px #aeb9cb,
-                        -4px -4px 12px #ffffff,
-                        inset 0 1px 1px rgba(255, 255, 255, 0.4) !important;
-        }
-        .stButton > button:active, .stDownloadButton > button:active {
-            transform: translateY(1px);
-            box-shadow: inset 4px 4px 9px rgba(8, 18, 35, 0.6) !important;
+            transform: translateY(-1px);
+            filter: brightness(1.05);
         }
 
-        /* 3D Embossed KPI Cards */
+        /* Embossed KPI Cards */
         .kpi-box {
-            background: linear-gradient(145deg, #edf2f8, #d8e1ed);
-            border-radius: 16px;
+            background: linear-gradient(145deg, #fdfcf9, #ede7dc);
+            border-radius: 14px;
             overflow: hidden;
-            border: 1px solid rgba(255, 255, 255, 0.7);
-            box-shadow: 8px 8px 18px #bec8d8,
-                        -6px -6px 14px #ffffff;
-            margin-bottom: 1.1rem;
+            border: 1px solid #dfd7c9;
+            box-shadow: 5px 5px 14px rgba(135, 122, 102, 0.22),
+                        -4px -4px 10px rgba(255, 255, 255, 0.9);
+            margin-bottom: 1rem;
         }
         .kpi-body {
-            padding: 1.1rem 1.3rem 0.85rem 1.3rem;
+            padding: 1rem 1.25rem 0.8rem 1.25rem;
         }
         .kpi-val {
-            font-size: 1.85rem;
+            font-size: 1.8rem;
             font-weight: 800;
-            color: #152c4e;
+            color: #2a180c;
             line-height: 1.15;
-            text-shadow: 1px 1px 0 #ffffff;
         }
         .kpi-lbl {
-            font-size: 0.78rem;
+            font-size: 0.76rem;
             font-weight: 700;
-            color: #5b6b82;
-            margin-top: 0.25rem;
+            color: #6b655c;
+            margin-top: 0.22rem;
             text-transform: uppercase;
             letter-spacing: 0.5px;
         }
         .kpi-footer {
-            padding: 0.42rem 1.3rem;
-            font-size: 0.76rem;
+            padding: 0.4rem 1.25rem;
+            font-size: 0.74rem;
             font-weight: 700;
             color: #ffffff;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.12);
         }
-        .bg-blue { background: linear-gradient(90deg, #163054, #2b6cb0); }
+        .bg-blue { background: linear-gradient(90deg, #1b365d, #2b6cb0); }
         .bg-green { background: linear-gradient(90deg, #0d6e66, #10b981); }
-        .bg-amber { background: linear-gradient(90deg, #c26a04, #f59e0b); }
-        .bg-coral { background: linear-gradient(90deg, #a61b1b, #ef4444); }
+        .bg-amber { background: linear-gradient(90deg, #c95d0d, #f38a2e); }
+        .bg-coral { background: linear-gradient(90deg, #991b1b, #ef4444); }
 
-        /* 3D Raised Wrapper for the Output Table */
+        /* Exact Dark Navy Output Table */
         .output-table-wrap {
             background: #ffffff;
-            border-radius: 16px;
+            border-radius: 14px;
             overflow-x: auto;
-            border: 1px solid rgba(255, 255, 255, 0.85);
-            box-shadow: 8px 8px 20px #bcc6d6,
-                        -6px -6px 14px #ffffff;
+            border: 1px solid #dfd7c9;
+            box-shadow: 6px 6px 16px rgba(135, 122, 102, 0.2),
+                        -4px -4px 10px rgba(255, 255, 255, 0.9);
             margin-top: 0.6rem;
         }
         table.vlead-table {
@@ -187,12 +375,62 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-# Header Banner
+# --- TOP LEATHER-STITCHED BANNER ---
 st.markdown(
-    """
-    <div class="hero-banner">
-        <div class="hero-title">VLEAD BREAK CALCULATOR</div>
-        <div class="hero-sub">Paste your raw swipe rows below and click <b>Break Calculate</b> to generate the exact report.</div>
+    f"""
+    <div class="top-leather-banner">
+        <div class="top-leather-inner">
+            <div class="brand-left">
+                <div class="brand-icon">V</div>
+                <div>
+                    <div class="brand-title">VLEAD <span>Break Calculator</span></div>
+                    <div class="brand-sub">Swipe Log Break Time Calculator</div>
+                </div>
+            </div>
+            <div class="banner-right">
+                <div class="online-pill"><span class="online-dot"></span>ONLINE</div>
+                <div class="banner-clock">
+                    <div class="banner-time">{ist_time}</div>
+                    <div class="banner-date">{ist_date}</div>
+                    <div class="hsenid-badge">Hsenid</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="welcome-row">
+        <div class="welcome-left">
+            <h2>Welcome Back Sublimation Team...! 👋</h2>
+            <p>Paste your raw swipe data below and get the formatted break calculation instantly.</p>
+            <div class="pill-group">
+                <span class="feature-pill">🔍 No Steps</span>
+                <span class="feature-pill">💻 No Manual Counting</span>
+                <span class="feature-pill">⚡ Instant Excel</span>
+            </div>
+        </div>
+        <div class="clock-cards-wrap">
+            <div class="clock-card">
+                <span class="screw tl"></span><span class="screw tr"></span>
+                <span class="screw bl"></span><span class="screw br"></span>
+                <div class="cc-zone">🇮🇳 IST</div>
+                <div class="cc-time">{ist_time}</div>
+                <div class="cc-date">{ist_date}</div>
+            </div>
+            <div class="clock-card">
+                <span class="screw tl"></span><span class="screw tr"></span>
+                <span class="screw bl"></span><span class="screw br"></span>
+                <div class="cc-zone">🇫🇯 FJT</div>
+                <div class="cc-time">{fjt_time}</div>
+                <div class="cc-date">{fjt_date}</div>
+            </div>
+            <div class="clock-card">
+                <span class="screw tl"></span><span class="screw tr"></span>
+                <span class="screw bl"></span><span class="screw br"></span>
+                <div class="cc-zone">🇺🇸 EST</div>
+                <div class="cc-time">{est_time}</div>
+                <div class="cc-date">{est_date}</div>
+            </div>
+        </div>
     </div>
     """,
     unsafe_allow_html=True,
